@@ -1,0 +1,61 @@
+{
+  "name": "dotagent",
+  "version": "1.0.0",
+  "description": "Write AI coding agent rules and MCP configs once in .agents/ — compile, lint, diff, and sync to Claude Code, Cursor, Windsurf, Copilot, Gemini CLI, and AGENTS.md with zero drift.",
+  "keywords": [
+    "ai",
+    "agents",
+    "agents-md",
+    "claude-md",
+    "cursor-rules",
+    "windsurf",
+    "copilot",
+    "gemini",
+    "mcp",
+    "config-sync",
+    "cli",
+    "devtools"
+  ],
+  "license": "MIT",
+  "author": "emkontonesx",
+  "homepage": "https://github.com/emkontonesx/dotagent#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/emkontonesx/dotagent.git"
+  },
+  "bugs": {
+    "url": "https://github.com/emkontonesx/dotagent/issues"
+  },
+  "type": "module",
+  "bin": {
+    "dotagent": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/chmod-bin.mjs",
+    "typecheck": "tsc --noEmit",
+    "build:test": "tsc -p tsconfig.test.json",
+    "test": "npm run build && npm run build:test && node --test \"dist-test/test/*.test.js\"",
+    "demo": "npm run build && node dist/cli.js demo",
+    "clean": "node -e \"const fs=require('fs'); fs.rmSync('dist',{recursive:true,force:true}); fs.rmSync('dist-test',{recursive:true,force:true});\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
