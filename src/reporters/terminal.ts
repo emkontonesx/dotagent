@@ -121,6 +121,12 @@ export function formatSyncSummary(
     lines.push(`  ${st.green('✔ Lint clean — no duplicate rules, contradictions, or token bloat detected.')}`);
   }
 
+  if (summary.rules.length === 0) {
+    lines.push('');
+    lines.push(
+      `  ${st.yellow('No rules found in .agents/rules/ — run')} ${st.cyan('npx dotagent init')} ${st.yellow('to scaffold or import existing files.')}`
+    );
+  }
   lines.push('');
   return lines.join('\n');
 }
@@ -141,6 +147,12 @@ export function formatLintReport(lint: LintReport, version: string, color?: bool
     lines.push(`  ${st.green('✔ All rules look clean and consistent!')}`);
   } else {
     lines.push(...formatLintSection(lint, st));
+  }
+  if (lint.totalRules === 0) {
+    lines.push('');
+    lines.push(
+      `  ${st.yellow('No rules found in .agents/rules/ — run')} ${st.cyan('npx dotagent init')} ${st.yellow('to scaffold or import existing files.')}`
+    );
   }
   lines.push('');
   return lines.join('\n');

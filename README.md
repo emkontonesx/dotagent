@@ -4,6 +4,7 @@
 
 **Write your AI coding agent rules and MCP configs once in `.agents/` — compile, lint, diff, and sync to Claude Code, Cursor, Windsurf, GitHub Copilot, Gemini CLI, and `AGENTS.md` with zero drift.**
 
+[![CI](https://github.com/emkontonesx/dotagent/actions/workflows/ci.yml/badge.svg)](https://github.com/emkontonesx/dotagent/actions/workflows/ci.yml)
 [![Zero Runtime Dependencies](https://img.shields.io/badge/runtime%20deps-0-22c55e?style=flat-square)](package.json)
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18.18-38bdf8?style=flat-square)](package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-eab308?style=flat-square)](LICENSE)
