@@ -4,6 +4,7 @@
 
 **Write your AI coding agent rules and MCP configs once in `.agents/` — compile, lint, diff, and sync to Claude Code, Cursor, Windsurf, GitHub Copilot, Gemini CLI, and `AGENTS.md` with zero drift.**
 
+[![npm version](https://img.shields.io/npm/v/dotagent-suite?style=flat-square&color=cb3837)](https://www.npmjs.com/package/dotagent-suite)
 [![CI](https://github.com/emkontonesx/dotagent/actions/workflows/ci.yml/badge.svg)](https://github.com/emkontonesx/dotagent/actions/workflows/ci.yml)
 [![Zero Runtime Dependencies](https://img.shields.io/badge/runtime%20deps-0-22c55e?style=flat-square)](package.json)
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18.18-38bdf8?style=flat-square)](package.json)
@@ -39,16 +40,16 @@ Someone updates a rule in `CLAUDE.md`, Cursor stays outdated, Copilot follows co
 
 ```bash
 # 1. Preview on a realistic showcase project (touches nothing on disk)
-npx dotagent demo
+npx dotagent-suite demo
 
 # 2. Initialize in your repo (auto-imports existing CLAUDE.md / AGENTS.md / .cursorrules / etc.)
-npx dotagent init
+npx dotagent-suite init
 
 # 3. Compile all target files cleanly
-npx dotagent sync
+npx dotagent-suite sync
 
 # 4. Enforce zero drift & lint cleanliness in CI
-npx dotagent check
+npx dotagent-suite check
 ```
 
 ---
@@ -177,7 +178,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npx dotagent check
+      - run: npx dotagent-suite check
 ```
 
 ---
