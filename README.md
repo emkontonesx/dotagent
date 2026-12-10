@@ -9,6 +9,10 @@
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18.18-38bdf8?style=flat-square)](package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-eab308?style=flat-square)](LICENSE)
 
+<br />
+
+![dotagent terminal preview](assets/terminal-preview.png)
+
 </div>
 
 ---
