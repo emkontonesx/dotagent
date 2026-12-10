@@ -85,6 +85,8 @@ export interface SyncSummary {
   artifacts: ArtifactStatus[];
   lint: LintReport;
   writtenFiles: string[];
+  prunedFiles?: string[];
+  orphanedFiles?: string[];
   driftedCount: number;
   missingCount: number;
   syncedCount: number;

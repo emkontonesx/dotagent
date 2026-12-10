@@ -1,6 +1,6 @@
 {
   "name": "dotagent",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Write AI coding agent rules and MCP configs once in .agents/ — compile, lint, diff, and sync to Claude Code, Cursor, Windsurf, Copilot, Gemini CLI, and AGENTS.md with zero drift.",
   "keywords": [
     "ai",

@@ -113,6 +113,17 @@ export function formatSyncSummary(
     lines.push(`  ${st.bold(targetCol)}  ${pathCol}  ${countCol}  ${tokCol}   ${statusText}`);
   }
 
+  if (summary.prunedFiles && summary.prunedFiles.length > 0) {
+    lines.push('');
+    const actionLabel = options.mode === 'dry-run' ? 'Would prune orphaned managed file(s):' : 'Pruned orphaned managed file(s):';
+    lines.push(`  ${st.yellow(actionLabel)} ${summary.prunedFiles.join(', ')}`);
+  } else if (summary.orphanedFiles && summary.orphanedFiles.length > 0) {
+    lines.push('');
+    lines.push(
+      `  ${st.yellow(`Found ${summary.orphanedFiles.length} orphaned managed file(s):`)} ${summary.orphanedFiles.join(', ')} ${st.dim('(run `dotagent sync --prune` to remove)')}`
+    );
+  }
+
   if (summary.lint.issues.length > 0) {
     lines.push('');
     lines.push(...formatLintSection(summary.lint, st));

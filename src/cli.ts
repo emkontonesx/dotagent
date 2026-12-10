@@ -2,9 +2,15 @@
 import path from 'node:path';
 import { compileAllTargets } from './core/compiler.js';
 import { loadConfig, loadRulesFromDirectory } from './core/config.js';
-import { evaluateArtifactStatuses, writeArtifacts } from './core/diff.js';
+import {
+  evaluateArtifactStatuses,
+  findOrphanedManagedFiles,
+  pruneOrphanedFiles,
+  writeArtifacts,
+} from './core/diff.js';
 import { initWorkspace } from './core/init.js';
 import { lintWorkspace } from './core/linter.js';
+import { watchWorkspace } from './core/watch.js';
 import { buildDemoSummary } from './demo/fixture.js';
 import {
   formatDiffOutput,
@@ -14,12 +20,13 @@ import {
 } from './reporters/terminal.js';
 import type { SyncSummary, TargetId } from './types.js';
 
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.1.0';
 
 export interface ParsedCliArgs {
-  command: 'sync' | 'status' | 'diff' | 'check' | 'lint' | 'init' | 'demo' | 'help' | 'version';
+  command: 'sync' | 'status' | 'diff' | 'check' | 'lint' | 'init' | 'watch' | 'demo' | 'help' | 'version';
   cwd: string;
   dryRun: boolean;
+  prune: boolean;
   force: boolean;
   json: boolean;
   noColor: boolean;
@@ -32,6 +39,7 @@ export function parseCliArgs(argv: string[]): ParsedCliArgs {
     command: 'status',
     cwd: process.cwd(),
     dryRun: false,
+    prune: false,
     force: false,
     json: false,
     noColor: false,
@@ -58,6 +66,7 @@ export function parseCliArgs(argv: string[]): ParsedCliArgs {
       else if (token === 'check') parsed.command = 'check';
       else if (token === 'lint') parsed.command = 'lint';
       else if (token === 'init') parsed.command = 'init';
+      else if (token === 'watch') parsed.command = 'watch';
       else if (token === 'demo') parsed.command = 'demo';
       else throw new Error(`Unknown command: "${token}". Run "dotagent --help" for usage.`);
       continue;
@@ -69,6 +78,8 @@ export function parseCliArgs(argv: string[]): ParsedCliArgs {
       parsed.cwd = path.resolve(next);
     } else if (token === '--dry-run') {
       parsed.dryRun = true;
+    } else if (token === '--prune') {
+      parsed.prune = true;
     } else if (token === '--force' || token === '-f') {
       parsed.force = true;
     } else if (token === '--json') {
@@ -101,6 +112,7 @@ USAGE
 COMMANDS
   init                  Scaffold dotagent.json & .agents/rules/ (auto-imports existing CLAUDE.md, AGENTS.md, etc.)
   sync                  Compile .agents/rules/ & MCP config into all target editor files
+  watch                 Watch .agents/rules/ & dotagent.json and auto-sync on save
   status                Show sync status, drift, and token footprint across all targets (default)
   diff                  Show line-by-line drift between .agents/rules/ and generated target files
   check                 CI gate: exit 1 if any target file is drifted/missing or lint has errors
@@ -110,6 +122,7 @@ COMMANDS
 OPTIONS
   --cwd <dir>           Target workspace directory (default: current directory)
   --dry-run             Preview files that sync would write without modifying disk
+  --prune               Remove orphaned dotagent-managed .cursor/rules/*.mdc files during sync/watch
   --targets <list>      Comma-separated targets for init (claude,agents-md,cursor,windsurf,copilot,gemini)
   --max-tokens <n>      Override total rule token budget for lint/check
   -f, --force           Overwrite existing config/imported rules during init
@@ -120,7 +133,8 @@ OPTIONS
 
 EXAMPLES
   npx dotagent init
-  npx dotagent sync
+  npx dotagent sync --prune
+  npx dotagent watch --prune
   npx dotagent check --max-tokens 5000
   npx dotagent demo
 `;
@@ -134,6 +148,7 @@ export function evaluateWorkspace(cwd: string, maxTokensOverride?: number): Sync
   const rules = loadRulesFromDirectory(cwd, effectiveConfig.rulesDir);
   const compiled = compileAllTargets(effectiveConfig, rules);
   const artifacts = evaluateArtifactStatuses(cwd, compiled);
+  const orphanedFiles = findOrphanedManagedFiles(cwd, compiled);
   const lint = lintWorkspace(effectiveConfig, rules);
 
   return {
@@ -143,6 +158,7 @@ export function evaluateWorkspace(cwd: string, maxTokensOverride?: number): Sync
     artifacts,
     lint,
     writtenFiles: [],
+    orphanedFiles,
     syncedCount: artifacts.filter((a) => a.status === 'synced').length,
     driftedCount: artifacts.filter((a) => a.status === 'drifted').length,
     missingCount: artifacts.filter((a) => a.status === 'missing').length,
@@ -202,6 +218,36 @@ export async function runCli(argv: string[]): Promise<number> {
     return 0;
   }
 
+  if (args.command === 'watch') {
+    process.stdout.write(
+      `\n  ◆ dotagent v${APP_VERSION} watching ${args.cwd} (Ctrl+C to stop)${args.prune ? ' [--prune]' : ''}\n`
+    );
+    return new Promise<number>((resolve) => {
+      const handle = watchWorkspace({
+        cwd: args.cwd,
+        prune: args.prune,
+        maxTokensOverride: args.maxTokens,
+        onSync: (ev) => {
+          const hhmmss = ev.timestamp.toTimeString().slice(0, 8);
+          const pruneNote = ev.pruned.length > 0 ? ` · pruned ${ev.pruned.length}` : '';
+          process.stdout.write(
+            `  [${hhmmss}] Synced ${ev.written.length} file(s)${pruneNote} · ${ev.errorCount} error(s), ${ev.warningCount} warning(s)\n`
+          );
+        },
+        onError: (err) => {
+          process.stderr.write(`  [watch error] ${err.message}\n`);
+        },
+      });
+      const stop = () => {
+        handle.close();
+        process.stdout.write('\n  Stopped watching.\n');
+        resolve(0);
+      };
+      process.once('SIGINT', stop);
+      process.once('SIGTERM', stop);
+    });
+  }
+
   const summary = evaluateWorkspace(args.cwd, args.maxTokens);
 
   if (args.command === 'lint') {
@@ -224,6 +270,14 @@ export async function runCli(argv: string[]): Promise<number> {
 
   if (args.command === 'sync') {
     summary.writtenFiles = writeArtifacts(args.cwd, summary.artifacts, { dryRun: args.dryRun });
+    if (args.prune && summary.orphanedFiles && summary.orphanedFiles.length > 0) {
+      summary.prunedFiles = pruneOrphanedFiles(args.cwd, summary.orphanedFiles, {
+        dryRun: args.dryRun,
+      });
+      if (!args.dryRun) {
+        summary.orphanedFiles = [];
+      }
+    }
     if (!args.dryRun) {
       summary.syncedCount = summary.artifacts.length;
       summary.driftedCount = 0;
