@@ -20,7 +20,7 @@ import {
 } from './reporters/terminal.js';
 import type { SyncSummary, TargetId } from './types.js';
 
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.2.0';
 
 export interface ParsedCliArgs {
   command: 'sync' | 'status' | 'diff' | 'check' | 'lint' | 'init' | 'watch' | 'demo' | 'help' | 'version';
@@ -123,7 +123,7 @@ OPTIONS
   --cwd <dir>           Target workspace directory (default: current directory)
   --dry-run             Preview files that sync would write without modifying disk
   --prune               Remove orphaned dotagent-managed .cursor/rules/*.mdc files during sync/watch
-  --targets <list>      Comma-separated targets for init (claude,agents-md,cursor,windsurf,copilot,gemini)
+  --targets <list>      Comma-separated targets for init (claude,agents-md,cursor,windsurf,copilot,gemini,cline,roo)
   --max-tokens <n>      Override total rule token budget for lint/check
   -f, --force           Overwrite existing config/imported rules during init
   --json                Output machine-readable JSON

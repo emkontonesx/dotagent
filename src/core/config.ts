@@ -13,11 +13,16 @@ export const DEFAULT_TARGETS: TargetId[] = [
   'gemini',
 ];
 
-export const ALL_VALID_TARGETS = new Set<TargetId>(DEFAULT_TARGETS);
+export const ALL_VALID_TARGETS = new Set<TargetId>([
+  ...DEFAULT_TARGETS,
+  'cline',
+  'roo',
+]);
 export const ALL_VALID_MCP_TARGETS = new Set<McpTargetId>([
   'claude-mcp',
   'cursor-mcp',
   'vscode-mcp',
+  'codex-mcp',
 ]);
 
 export const DEFAULT_CONFIG: DotagentConfig = {

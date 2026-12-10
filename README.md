@@ -101,9 +101,12 @@ npx dotagent-suite check
 | `windsurf` | `.windsurfrules` | Compiled Windsurf rules |
 | `copilot` | `.github/copilot-instructions.md` | GitHub Copilot repository instructions |
 | `gemini` | `GEMINI.md` | Gemini CLI / Antigravity instructions |
+| `cline` | `.clinerules` | Compiled Cline rules |
+| `roo` | `.roorules` | Compiled Roo Code rules |
 | `claude-mcp` | `.mcp.json` | Standard `mcpServers` JSON |
 | `cursor-mcp` | `.cursor/mcp.json` | Cursor `mcpServers` JSON |
 | `vscode-mcp` | `.vscode/mcp.json` | VS Code `servers` JSON (schema-converted automatically) |
+| `codex-mcp` | `.codex/config.toml` | OpenAI Codex CLI `[mcp_servers.*]` TOML config |
 
 ---
 

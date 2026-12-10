@@ -18,6 +18,8 @@ const IMPORTABLE_SOURCES: Array<{ file: string; ruleFile: string; name: string; 
   { file: '.windsurfrules', ruleFile: '04-imported-windsurf.md', name: 'Imported Windsurf Rules', desc: 'Imported from existing .windsurfrules' },
   { file: '.github/copilot-instructions.md', ruleFile: '05-imported-copilot.md', name: 'Imported Copilot Rules', desc: 'Imported from existing copilot-instructions.md' },
   { file: 'GEMINI.md', ruleFile: '06-imported-gemini.md', name: 'Imported Gemini Rules', desc: 'Imported from existing GEMINI.md' },
+  { file: '.clinerules', ruleFile: '07-imported-cline.md', name: 'Imported Cline Rules', desc: 'Imported from existing .clinerules' },
+  { file: '.roorules', ruleFile: '08-imported-roo.md', name: 'Imported Roo Code Rules', desc: 'Imported from existing .roorules' },
 ];
 
 const STARTER_RULES: Array<{ file: string; content: string }> = [

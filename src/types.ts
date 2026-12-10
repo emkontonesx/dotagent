@@ -4,9 +4,11 @@ export type TargetId =
   | 'cursor'
   | 'windsurf'
   | 'copilot'
-  | 'gemini';
+  | 'gemini'
+  | 'cline'
+  | 'roo';
 
-export type McpTargetId = 'claude-mcp' | 'cursor-mcp' | 'vscode-mcp';
+export type McpTargetId = 'claude-mcp' | 'cursor-mcp' | 'vscode-mcp' | 'codex-mcp';
 
 export interface McpServerDef {
   command?: string;
